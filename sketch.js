@@ -1,4 +1,6 @@
 let capture;
+let facemesh;
+let predictions = [];
 
 function setup() {
   // 建立全螢幕畫布
@@ -6,6 +8,13 @@ function setup() {
   // 擷取攝影機影像並隱藏原始 HTML 元素
   capture = createCapture(VIDEO);
   capture.hide();
+
+  // 初始化 ml5.facemesh 模型
+  facemesh = ml5.facemesh(capture, () => console.log('Facemesh model ready!'));
+  facemesh.on('predict', results => {
+    predictions = results; // 當偵測到臉部時，將結果儲存
+  });
+
   // 設定圖片繪製基準點為中心
   imageMode(CENTER);
 }
@@ -26,6 +35,30 @@ function draw() {
   scale(-1, 1);
   // 繪製影像，寬高設為畫布的 50%
   image(capture, 0, 0, width * 0.5, height * 0.5);
+
+  // 若偵測到臉部，則將指定編號的點位用 line 串接
+  if (predictions.length > 0 && capture.width > 0) {
+    let points = predictions[0].scaledMesh;
+    let indices = [409, 270, 269, 267, 0, 37, 39, 40, 185, 61, 146, 91, 181, 84, 17, 314, 405, 321, 375, 291];
+    
+    stroke(255, 0, 0); // 設定線條為紅色
+    strokeWeight(15);  // 設定線條粗細為 15
+    
+    // 利用 line 指令畫出各個點之間的連線
+    for (let i = 0; i < indices.length; i++) {
+      let pt1 = points[indices[i]];
+      // 使用 % 取餘數讓最後一個點連回第一個點，形成閉合形狀
+      let pt2 = points[indices[(i + 1) % indices.length]];
+      
+      // 將座標對應到畫布中央所縮放的 50% 範圍
+      let x1 = map(pt1[0], 0, capture.width, -width * 0.25, width * 0.25);
+      let y1 = map(pt1[1], 0, capture.height, -height * 0.25, height * 0.25);
+      let x2 = map(pt2[0], 0, capture.width, -width * 0.25, width * 0.25);
+      let y2 = map(pt2[1], 0, capture.height, -height * 0.25, height * 0.25);
+      
+      line(x1, y1, x2, y2);
+    }
+  }
   pop();
 }
 
