@@ -13,6 +13,13 @@ function setup() {
 function draw() {
   background('#e7c6ff');
   
+  // 在畫布上方（背景之上、影像之外）繪製置中文字
+  textAlign(CENTER, CENTER);
+  textSize(32); // 設定文字大小
+  fill(0);      // 設定文字顏色為黑色 (可自行更改)
+  // 文字 X 座標為畫布一半，Y 座標放在畫布高度的 12.5% 處（剛好在影像上方）
+  text('教科414730498', width / 2, height * 0.125);
+
   push();
   // 將座標原點移至畫布中心，並設定左右顛倒
   translate(width / 2, height / 2);
